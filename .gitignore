@@ -1,0 +1,72 @@
+# Python
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual env
+
+.venv/
+venv/
+env/
+
+# Environment variables
+
+.env
+
+# SQLite
+
+*.db
+*.sqlite3
+
+# IDE
+
+.vscode/
+.idea/
+
+# OS
+
+.DS_Store
+Thumbs.db
+
+# Logs
+
+*.log
+
+# Python build
+
+build/
+dist/
+*.egg-info/
+
+# Testing
+
+.pytest_cache/
+.coverage
+
+# Jupyter
+
+.ipynb_checkpoints/
+
+# MyPy
+
+.mypy_cache/
+
+# Ruff
+
+.ruff_cache/
+
+# chat history
+/*.json
+
+# sensitive data (no-disclosure)
+dss/mv-lv-large-3200buses/
+dss
+
+# generated data
+data/
+results/
+
+# other
+misc/Case Study Presentation - Andrea Bragantini.pptx
+

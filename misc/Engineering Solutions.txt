@@ -1,0 +1,25 @@
+How to solve (engineering actions)
+
+
+A. Undervoltages
+Reinforce lines (increase conductor size)
+Add new LV feeder / split feeder
+Install voltage regulators (less common in LV Europe)
+Use smart inverter Volt/VAR control (if PV present)
+Change tap of MV-LV transformers in candidate areas
+
+B. Transformer overload
+Upgrade transformer rating
+Add parallel transformer
+Redistribute loads across neighbouring empty transformers
+Control PV export (curtailment or Volt/Watt)
+
+C. Phase imbalance
+Re-phase loads (high impact, low cost)
+Phase balancing of PV connections
+Automatic phase switching (advanced solution)
+
+D. Loss reduction
+Fix overloads
+Reduce unbalance
+Network reconfiguration (if meshed options exist)
