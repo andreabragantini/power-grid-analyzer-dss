@@ -2,13 +2,13 @@
 IMPORTANT: script to be run with python interpreter "opendss_py3" (python3 is required)
 NB: the script calls for the DSS file in the current directory.
 """
+#%% 
 import os, sys
 import subprocess
 import dss
 import time
 import pandas as pd
 import numpy as np
-import h5py
 from tqdm import tqdm
 from tabulate import tabulate
 from aux_fun_timeseries import bus_voltage_monitor, transformer_monitor, voltage_violation_monitor, line_monitor
@@ -16,6 +16,14 @@ from aux_fun_timeseries import bus_voltage_monitor, transformer_monitor, voltage
 # Check current directory
 proj_dir = os.getcwd()
 print(f"cwd = {proj_dir}")
+
+# --- CONFIG: change this to switch between cases ---
+case_name = "lv-medium-76buses"
+#case_name = "mv-lv-large-3200buses"
+# ---------------------------------------------------
+
+# Add scripts/ to sys.path so local imports work
+sys.path.insert(0, os.path.join(proj_dir, "scripts"))
 
 # Set up DSS engine
 dss_engine = dss.DSS
@@ -25,19 +33,18 @@ DSSSolution = dss_engine.ActiveCircuit.Solution
 ControlQueue = dss_engine.ActiveCircuit.CtrlQueue
 dss_engine.AllowForms = 0
 
-# Compile the OpenDSS model file (replace 'your_circuit.dss' with your actual file path)
-dss_file = "dss/Master_Timeseries_py.dss"
+# Compile the OpenDSS model file
+dss_file = f"cases/{case_name}/Master_Timeseries.dss"
 DSSText.Command = f'Compile "{dss_file}"'
 print(f"Compiled DSS file: {dss_file}")
 
 ### Timeseries Simulation Settings
 # Set control mode and voltage base
 DSSText.Command = 'set controlmode=static'
-DSSText.Command = 'Set voltagebases=[11.0, 0.415]'
-DSSText.Command = 'calcvoltagebases'
-DSSText.Command = 'Set mode=Yearly number=1 stepsize=30m'
 
-n_steps = 1488
+# take the number of steps from the Loadshapes in the DSS files
+n_steps = DSSCircuit.LoadShapes.Npts
+
 
 #%% Circuit summary
 
@@ -49,8 +56,7 @@ n_trafos = len(transformers)
 lines = DSSCircuit.Lines.AllNames
 n_lines = len(lines)
 pvs = DSSCircuit.Generators.AllNames
-#pvs = DSSCircuit.PVSystems.AllNames
-n_pvs = len(pvs)
+n_pvs = 0 if 'NONE' in pvs else len(pvs)
 loads = DSSCircuit.Loads.AllNames
 n_loads = len(loads)
 
@@ -63,9 +69,13 @@ summary_data = [
     ["Loads", n_loads]
 ]
 
-# Print using a "fancy_grid" format
-print(tabulate(summary_data, headers=["Element Type", "Count"], tablefmt="fancy_grid"))
+# Print grid data
+print(tabulate(summary_data, headers=["Element Type", "Count"], tablefmt="grid"))
 
+# Print DSS simulation mode settings
+print(f"\nDSS Simulation Mode: {DSSSolution.Mode}")
+print(f"DSS Step Size: {DSSSolution.StepSize} seconds")
+print(f"DSS Number of Steps: {n_steps}")
 
 #%% Pre allocate python structure to store results
 voltage_summary = []
@@ -121,16 +131,16 @@ print("Simulation completed and results exported.")
 
 
 #%% SAVE RESULTS
-results_dir = proj_dir + "/results/plots"
+results_dir = os.path.join(proj_dir, "results", case_name, "plots")
 os.makedirs(results_dir, exist_ok=True)
 
-data_dir = proj_dir + "/data"
+data_dir = os.path.join(proj_dir, "data", case_name)
 folders = ["time_series", "events"]
 for f in folders:
     os.makedirs(os.path.join(data_dir, f), exist_ok=True)
 
 # Save summary to a text file
-with open(os.path.join(proj_dir, "results/circuit_summary.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join(proj_dir, "results", case_name, "circuit_summary.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(summary_data, headers=["Element Type", "Count"], tablefmt="fancy_grid"))
 
 print("\nSaving results to excell...")
@@ -191,6 +201,7 @@ python_exe = sys.executable
 print("\nStarting post-processing...")
 start_post = time.time()
 
+script_dir = os.path.join(proj_dir, "scripts")
 scripts = [
     "postprocess_time.py",
     "postprocess_space.py",
@@ -199,11 +210,12 @@ scripts = [
 ]
 
 for script in scripts:
-    script_path = os.path.join(proj_dir, script)
+    script_path = os.path.join(script_dir, script)
     print(f"\nRunning {script}...")
     # This safely handles spaces in the path
     subprocess.run([python_exe, script_path], cwd=proj_dir, check=True)
 
 end_post = time.time()
 print(f"Post-processing completed. Time elapsed: {end_post - start_post:.2f} seconds.")
+
 

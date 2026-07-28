@@ -7,7 +7,8 @@ from tabulate import tabulate
 # 1. LOAD DATA
 # =========================
 
-base_dir = "data/time_series"
+case_name = "lv-medium-76buses"
+base_dir = f"data/{case_name}/time_series"
 
 df_v = pd.read_parquet(os.path.join(base_dir, "voltage_summary.parquet"))
 df_t = pd.read_parquet(os.path.join(base_dir, "trafo_summary.parquet"))
@@ -27,7 +28,7 @@ df_l['datetime'] = start + pd.to_timedelta(df_l['time'] * 30, unit='min')
 # 3. CREATE PLOTS FOLDER
 # =========================
 
-plot_dir = "results/plots/time"
+plot_dir = f"results/{case_name}/plots/time"
 os.makedirs(plot_dir, exist_ok=True)
 
 # =========================

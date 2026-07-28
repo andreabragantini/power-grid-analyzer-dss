@@ -1,15 +1,15 @@
 import os
 import pandas as pd
 from tabulate import tabulate
-from tabulate import tabulate
 
 
 # =========================
 # 1. LOAD DATA
 # =========================
 
-base_ts = "data/time_series"
-base_ev = "data/events"
+case_name = "lv-medium-76buses"
+base_ts = f"data/{case_name}/time_series"
+base_ev = f"data/{case_name}/events"
 
 df_v = pd.read_parquet(os.path.join(base_ts, "voltage_summary.parquet"))
 df_t = pd.read_parquet(os.path.join(base_ts, "trafo_summary.parquet"))
@@ -88,17 +88,12 @@ top_buses = bus_rank.head(TOP_N)
 print("\nTop Buses (by critical rate):")
 print(top_buses)
 
-print("\nNOTE: in this balanced version of the grid, there is no analysis of the different"
-      "phases. The value is the same in every phase since the system is balanced. Therefore"
-      "a voltage violation results in 3 violations (one per phase) and the same for the critical ones."
-      "This is why you have more violations that time steps.")
-
 
 # =========================
 # 6. SAVE RESULTS
 # =========================
 
-out_dir = "results"
+out_dir = f"results/{case_name}"
 
 with open(os.path.join(out_dir, "top_violations_transformers.txt"), "w") as f:
     f.write(tabulate(top_trafo, headers="keys", tablefmt="pretty"))

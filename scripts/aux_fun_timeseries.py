@@ -57,6 +57,8 @@ def voltage_violation_monitor(bus_names, DSSCircuit, t,
     for bus in bus_names:
         DSSCircuit.SetActiveBus(bus)
         v = DSSCircuit.ActiveBus.puVmagAngle[::2]
+        # check only the voltage magnitudes (pu) for phase A, B, C
+        v = v[:3] if len(v) > 3 else v
 
         for phase_idx, vmag in enumerate(v):
 

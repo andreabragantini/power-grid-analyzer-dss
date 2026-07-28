@@ -1,4 +1,5 @@
 import re
+import os
 import pandas as pd
 import numpy as np
 
@@ -198,6 +199,7 @@ def parse_linecodes_dss(file_path):
 def parse_loadshapes_dss(file_path):
 
     loadshapes = {}
+    base_dir = os.path.dirname(file_path)
 
     with open(file_path, 'r') as f:
         for line in f:
@@ -212,11 +214,11 @@ def parse_loadshapes_dss(file_path):
                 name_match = re.search(r'loadshape\.([^\s]+)', line, re.IGNORECASE)
                 name = name_match.group(1) if name_match else None
 
-                # extract mult content
-                mult_match = re.search(r'mult\s*=\s*\((.*?)\)', line, re.IGNORECASE)
+                # extract the active-power profile from the inline array or backing CSV
+                array_match = re.search(r'(?:pmult|mult)\s*=\s*\((.*?)\)', line, re.IGNORECASE)
 
-                if mult_match:
-                    raw_values = mult_match.group(1)
+                if array_match:
+                    raw_values = array_match.group(1)
 
                     # clean separators (commas, multiple spaces, line breaks)
                     clean = raw_values.replace(',', ' ').replace('\n', ' ')
@@ -227,6 +229,24 @@ def parse_loadshapes_dss(file_path):
                         loadshapes[name] = mult
                     except Exception as e:
                         print(f"Error parsing loadshape {name}: {e}")
+                    continue
+
+                csv_match = re.search(r'(?:pqcsvfile|csvfile)\s*=\s*\(?([^\s\)]+)', line, re.IGNORECASE)
+                if csv_match:
+                    csv_path = csv_match.group(1).strip('()')
+                    candidate_path = os.path.normpath(os.path.join(base_dir, csv_path))
+
+                    try:
+                        values = []
+                        with open(candidate_path, 'r') as csv_file:
+                            for csv_line in csv_file:
+                                parts = [part.strip() for part in csv_line.strip().split(',') if part.strip()]
+                                if not parts:
+                                    continue
+                                values.append(float(parts[0]))
+                        loadshapes[name] = np.array(values)
+                    except Exception as e:
+                        print(f"Error parsing loadshape CSV {name}: {e}")
 
     return loadshapes
 
@@ -251,7 +271,7 @@ def parse_loads_dss(file_path):
                 name = name_match.group(1) if name_match else None
 
                 # loadshape
-                shape_match = re.search(r'yearly\s*=\s*([^\s]+)', line, re.IGNORECASE)
+                shape_match = re.search(r'(?:yearly|daily)\s*=\s*([^\s]+)', line, re.IGNORECASE)
                 loadshape = shape_match.group(1) if shape_match else None
 
                 # base kW

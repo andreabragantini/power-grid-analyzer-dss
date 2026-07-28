@@ -1,6 +1,5 @@
-import os
+import os, sys
 import pandas as pd
-import matplotlib.pyplot as plt
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import matplotlib.colors as colors
@@ -12,17 +11,28 @@ from aux_fun_misc import parse_transformers_dss, parse_lines_dss, build_line_geo
 # 1. LOAD DATA
 # =========================
 
-events_dir = "data/events"
-static_dir = "dss/"
-bus_coords = pd.read_csv(os.path.join(static_dir, "BusCoords.csv"))
+case_name = "lv-medium-76buses"
+events_dir = f"data/{case_name}/events"
+static_dir = f"cases/{case_name}/"
+
+coords_file = os.path.join(static_dir, "BusCoords.csv")
+if not os.path.exists(coords_file):
+    print(f"BusCoords.csv not found in {static_dir} — skipping spatial plots.")
+    sys.exit(0)
+
+bus_coords = pd.read_csv(coords_file)
 
 df_v_viol = pd.read_parquet(os.path.join(events_dir, "voltage_violations.parquet"))
 df_t_viol = pd.read_parquet(os.path.join(events_dir, "trafo_overloads.parquet"))
 df_l_viol = pd.read_parquet(os.path.join(events_dir, "line_overloads.parquet"))
 
-df_trafo_map = parse_transformers_dss("dss/Transformers.dss")
-df_lines_mv = parse_lines_dss("dss/Lines_MV.dss")
-df_lines_lv = parse_lines_dss("dss/Lines_LV.dss")
+df_trafo_map = parse_transformers_dss(f"cases/{case_name}/Transformers.dss")
+try:
+    df_lines_mv = parse_lines_dss(f"cases/{case_name}/Lines_MV.dss")
+    df_lines_lv = parse_lines_dss(f"cases/{case_name}/Lines_LV.dss")
+except FileNotFoundError:
+    df_lines_mv = parse_lines_dss(f"cases/{case_name}/Lines.dss")
+    df_lines_lv = df_lines_mv.copy()
 df_lines = pd.concat([df_lines_mv, df_lines_lv], ignore_index=True)
 
 # =========================
@@ -56,7 +66,7 @@ df_lv_map = build_line_geometry(df_lines_lv, bus_coords)
 # 3. CREATE PLOTS FOLDER
 # =========================
 
-plot_dir = "results/plots/spatial"
+plot_dir = f"results/{case_name}/plots/spatial"
 os.makedirs(plot_dir, exist_ok=True)
 
 
@@ -152,7 +162,7 @@ sc = ax.scatter(
 plt.colorbar(sc, ax=ax, label="Transformer Violations")
 ax.set_title("Transformer Overload Frequency (with Grid)")
 plt.tight_layout()
-plt.savefig("results/plots/spatial/trafo_violations_with_grid.png")
+plt.savefig(os.path.join(plot_dir, "trafo_violations_with_grid.png"))
 plt.close()
 
 
@@ -177,7 +187,7 @@ ax.set_title("Critical Transformer Overloads (with Grid)")
 ax.set_xlabel("X")
 ax.set_ylabel("Y")
 plt.tight_layout()
-plt.savefig("results/plots/spatial/trafo_critical_with_grid.png")
+plt.savefig(os.path.join(plot_dir, "trafo_critical_with_grid.png"))
 plt.close()
 
 
@@ -273,6 +283,6 @@ ax.set_title("Line Overload Heatmap (MV + LV)")
 ax.set_aspect('equal')
 
 plt.tight_layout()
-plt.savefig("results/plots/spatial/line_heatmap.png", dpi=300)
+plt.savefig(os.path.join(plot_dir, "line_heatmap.png"), dpi=300)
 plt.close()
 

@@ -1,4 +1,5 @@
-import os
+#%%
+import os, sys
 import pandas as pd
 import matplotlib.pyplot as plt
 from aux_fun_misc import parse_transformers_dss, parse_lines_dss, plot_grid_background2, build_line_geometry
@@ -10,18 +11,23 @@ from tabulate import tabulate
 # 1. LOAD DATA
 # =========================
 
-base_ts = "data/time_series"
-base_ev = "data/events"
-static_dir = "dss/"
+case_name = "lv-medium-76buses"
+base_ts = f"data/{case_name}/time_series"
+base_ev = f"data/{case_name}/events"
+static_dir = f"cases/{case_name}/"
 
 df_t = pd.read_parquet(os.path.join(base_ts, "trafo_summary.parquet"))
 df_l = pd.read_parquet(os.path.join(base_ts, "line_summary.parquet"))
 
-bus_coords = pd.read_csv(os.path.join(static_dir, "BusCoords.csv"))
-df_trafo_map = parse_transformers_dss("dss/Transformers.dss")
-df_lines_mv = parse_lines_dss("dss/Lines_MV.dss")
-df_lines_lv = parse_lines_dss("dss/Lines_LV.dss")
-df_lines = pd.concat([df_lines_mv, df_lines_lv], ignore_index=True)
+#bus_coords = pd.read_csv(os.path.join(static_dir, "BusCoords.csv"))
+
+df_trafo_map = parse_transformers_dss(f"cases/{case_name}/Transformers.dss")
+try:
+    df_lines_mv = parse_lines_dss(f"cases/{case_name}/Lines_MV.dss")
+    df_lines_lv = parse_lines_dss(f"cases/{case_name}/Lines_LV.dss")
+    df_lines = pd.concat([df_lines_mv, df_lines_lv], ignore_index=True)
+except FileNotFoundError:
+    df_lines = parse_lines_dss(f"cases/{case_name}/Lines.dss")
 
 # Build time axes
 start = pd.Timestamp("2025-12-01")
@@ -29,14 +35,14 @@ df_t['datetime'] = start + pd.to_timedelta(df_t['time'] * 30, unit='min')
 df_l['datetime'] = start + pd.to_timedelta(df_l['time'] * 30, unit='min')
 
 # Make directory for plots
-plot_dir = "results/plots/losses"
+plot_dir = f"results/{case_name}/plots/losses"
 os.makedirs(plot_dir, exist_ok=True)
 
 # reduce the Bus column of bus_coords to lower case letter
-bus_coords['Bus'] = bus_coords['Bus'].str.lower()
+# bus_coords['Bus'] = bus_coords['Bus'].str.lower()
 
-df_mv_map = build_line_geometry(df_lines_mv, bus_coords)
-df_lv_map = build_line_geometry(df_lines_lv, bus_coords)
+#df_mv_map = build_line_geometry(df_lines_mv, bus_coords)
+#df_lv_map = build_line_geometry(df_lines_lv, bus_coords)
 
 
 # =========================
@@ -65,7 +71,6 @@ plt.tight_layout()
 plt.savefig(os.path.join(plot_dir, "losses_stack.png"))
 plt.close()
 
-# Losses are mainly in the transformers!
 
 # =========================
 # ENERGY LOSSES
@@ -88,7 +93,7 @@ summary_loss_data = [
     ["Lines", f"{E_lines:.2f} kWh"],
     ["Total", f"{E_total:.2f} kWh"]
 ]
-with open(os.path.join("results", "energy_loss_summary.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("results", case_name, "energy_loss_summary.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(summary_loss_data, headers=["Element Type", "Energy Losses"], tablefmt="fancy_grid"))
 
 # =========================
@@ -100,7 +105,7 @@ top_loss_trafo = df_t['max_loss_trafo'].value_counts().reset_index()
 top_loss_trafo.columns = ['transformer', 'count']
 print("\nTransformers most often with highest losses:")
 print(top_loss_trafo.head(10))
-with open(os.path.join("results", "top_loss_trafo.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("results", case_name, "top_loss_trafo.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(top_loss_trafo.head(10), headers="keys", tablefmt="fancy_grid"))
 
 # Most inefficient transformers (normalized)
@@ -108,7 +113,7 @@ top_loss_ratio_trafo = df_t['max_loss_ratio_trafo'].value_counts().reset_index()
 top_loss_ratio_trafo.columns = ['transformer', 'count']
 print("\nTransformers most often with highest relative losses:")
 print(top_loss_ratio_trafo.head(10))
-with open(os.path.join("results", "top_loss_ratio_trafo.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("results", case_name, "top_loss_ratio_trafo.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(top_loss_ratio_trafo.head(10), headers="keys", tablefmt="fancy_grid"))
 
 # There is only one candidate who is always the worst!!
@@ -118,7 +123,7 @@ top_loss_line = df_l['max_loss_line'].value_counts().reset_index()
 top_loss_line.columns = ['line', 'count']
 print("\nLines most often with highest losses:")
 print(top_loss_line.head(10))
-with open(os.path.join("results", "top_loss_line.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("results", case_name, "top_loss_line.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(top_loss_line.head(10), headers="keys", tablefmt="fancy_grid"))
 
 # Most inefficient lines (normalized)
@@ -126,7 +131,7 @@ top_loss_ratio_line = df_l['max_loss_ratio_line'].value_counts().reset_index()
 top_loss_ratio_line.columns = ['line', 'count']
 print("\nLines most often with highest relative losses:")
 print(top_loss_ratio_line.head(10))
-with open(os.path.join("results", "top_loss_ratio_line.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("results", case_name, "top_loss_ratio_line.txt"), "w", encoding="utf-8") as f:
     f.write(tabulate(top_loss_ratio_line.head(10), headers="keys", tablefmt="fancy_grid"))
 
 # the rankings are the same, this means that the line with the highest losses is also the most inefficent one
@@ -148,7 +153,7 @@ plt.savefig(os.path.join(plot_dir, "loss_vs_loading.png"))
 plt.close()
 
 
-
+'''
 # =========================
 # TRAFO - VISUALIZE ON MAP WORST OFFENDERS
 # =========================
@@ -168,7 +173,7 @@ df_map_loss = df_map_loss.merge(trafo_loss_ratio_count, on='transformer', how='l
 df_map_loss['count'] = df_map_loss['count'].fillna(0)
 df_map_loss['count_ratio'] = df_map_loss['count_ratio'].fillna(0)
 
-df_map_loss = df_map_loss.merge(bus_coords, left_on='bus', right_on='Bus', how='left')
+#df_map_loss = df_map_loss.merge(bus_coords, left_on='bus', right_on='Bus', how='left')
 
 
 ### Inefficient trafo
@@ -193,7 +198,7 @@ plt.colorbar(sc, ax=ax, fraction=0.03, pad=0.02,
 ax.set_title("Transformer Inefficiency Hotspots")
 ax.set_aspect('equal')
 plt.tight_layout()
-plt.savefig("results/plots/losses/trafo_inefficient_map.png", dpi=300)
+plt.savefig(f"results/{case_name}/plots/losses/trafo_inefficient_map.png", dpi=300)
 plt.close()
 
 ### Worst lossy trafo
@@ -218,7 +223,7 @@ plt.colorbar(sc, ax=ax, fraction=0.03, pad=0.02,
 ax.set_title("Transformer Loss Hotspots")
 ax.set_aspect('equal')
 plt.tight_layout()
-plt.savefig("results/plots/losses/trafo_losses_map.png", dpi=300)
+plt.savefig(f"results/{case_name}/plots/losses/trafo_losses_map.png", dpi=300)
 plt.close()
 
 
@@ -301,7 +306,7 @@ ax.set_title("Line Loss Hotspots")
 ax.set_aspect('equal')
 
 plt.tight_layout()
-plt.savefig("results/plots/losses/line_loss_map.png", dpi=300)
+plt.savefig(f"results/{case_name}/plots/losses/line_loss_map.png", dpi=300)
 plt.close()
 
 
@@ -359,6 +364,6 @@ ax.set_title("Line Loss Hotspots")
 ax.set_aspect('equal')
 
 plt.tight_layout()
-plt.savefig("results/plots/losses/line_inefficient_map.png", dpi=300)
+plt.savefig(f"results/{case_name}/plots/losses/line_inefficient_map.png", dpi=300)
 plt.close()
-
+'''
