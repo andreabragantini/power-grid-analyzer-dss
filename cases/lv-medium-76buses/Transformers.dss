@@ -1,0 +1,3 @@
+! Transformer and reactor definitions from the medium case
+New Transformer.TD009460 windings=2  Buses=[0 1.1.2.3.4] Conns=[Delta Wye] kVs=[22 0.420] kVAs=[125 125] XHL=4.0 sub=y
+New Reactor.Gnd1 phases=1 bus1=1.4 bus2=1.0 R=5 X=0.01

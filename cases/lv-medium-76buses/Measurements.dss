@@ -1,0 +1,26 @@
+! =========================================
+! MONITORS DEFINITIONS
+! =========================================
+
+New Monitor.TD009460_PQ Element=Transformer.TD009460 Terminal=2 Mode=1 Ppolar=no
+New Monitor.TD009460_I Element=Transformer.TD009460 Terminal=2 Mode=0
+New Monitor.distr_cabin_I Element=Line.69 Terminal=2 Mode=0
+New Monitor.distr_cabin_PQ Element=Line.69 Terminal=2 Mode=1  Ppolar=no
+New Monitor.ls_2_I Element=Line.2 Terminal=1 Mode=0
+New Monitor.ls_2_PQ Element=Line.2 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_19_I Element=Line.19 Terminal=1 Mode=0
+New Monitor.ls_19_PQ Element=Line.19 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_22_I Element=Line.22 Terminal=1 Mode=0
+New Monitor.ls_22_PQ Element=Line.22 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_38_I Element=Line.38 Terminal=1 Mode=0
+New Monitor.ls_38_PQ Element=Line.38 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_41_I Element=Line.41 Terminal=1 Mode=0
+New Monitor.ls_41_PQ Element=Line.41 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_54_I Element=Line.54 Terminal=1 Mode=0
+New Monitor.ls_54_PQ Element=Line.54 Terminal=1 Mode=1  Ppolar=no
+New Monitor.ls_58_I Element=Line.58 Terminal=1 Mode=0
+New Monitor.ls_58_PQ Element=Line.58 Terminal=1 Mode=1  Ppolar=no
+
+
+! Note: mode=0 (voltage/currents) mode=1 (p/q)
+! Note: terminal=2 is usually the LV side).
