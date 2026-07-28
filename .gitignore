@@ -60,13 +60,14 @@ dist/
 /*.json
 
 # sensitive data (no-disclosure)
-dss/mv-lv-large-3200buses/
-dss
+cases/mv-lv-large-3200buses/
 
 # generated data
 data/
-results/
+results/*
 
 # other
 misc/Case Study Presentation - Andrea Bragantini.pptx
 
+# agents settings
+AGENTS.md
